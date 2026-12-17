@@ -1,4 +1,191 @@
-# Desenvolvimento_Full_Stack_com_React_e_Spring_Boot_-26E4_3-
-Projeto final da graduação de engenharia de software em java. A aplicação em questão foi evoluída durante todo o curso, sendo nesse momento utilizada como a entrega final.
+# Gerenciador de Estoque - Full Stack
 
-Link do último repositorio utilizado https://github.com/tarcizo12/Desenvolvimento-de-aplicacoes-Interativas-com-React-26E4_2-
+## 1. Visão geral
+
+Este projeto é uma aplicação full stack para gerenciamento de produtos, categorias e fornecedores. Ele integra:
+
+- **Backend:** Java 21, Spring Boot 3.3, Spring Data JPA, Spring Security, JWT, SpringDoc OpenAPI e MySQL.
+- **Frontend:** React 18, TypeScript, Redux Toolkit, React Query, React Router e MUI.
+- **Infraestrutura:** Docker, Docker Compose e Nginx.
+- **Testes:** JUnit 5, Mockito, MockMvc, banco H2 e Jest/React Scripts.
+
+O sistema permite autenticação real, autorização por perfis, CRUD de estoque, importação CSV e consulta de endereço por CEP. Os principais desafios foram integrar herança de produtos perecíveis e não perecíveis, preservar o CRUD em todas as camadas, proteger os recursos com JWT e manter comportamento equivalente no desenvolvimento local e nos containers.
+
+## 2. Executar localmente
+
+### Pré-requisitos
+
+- Java 21.
+- Node.js 22 e npm.
+- Docker Desktop no Windows ou Docker Engine no Linux.
+- Docker Compose.
+- Git.
+
+### Windows com scripts
+
+Na raiz do projeto:
+
+```bat
+scripts\iniciar-tudo.bat
+```
+
+Para iniciar componentes separadamente:
+
+```bat
+scripts\windows\iniciar-backend.bat
+scripts\windows\iniciar-frontend.bat
+```
+
+Para parar:
+
+```bat
+scripts\windows\parar-aplicacao.bat
+```
+
+### Linux ou macOS com scripts
+
+Na raiz do projeto:
+
+```bash
+bash scripts/iniciar-tudo.sh
+```
+
+Para componentes separados:
+
+```bash
+bash scripts/linux/iniciar-backend.sh
+bash scripts/linux/iniciar-frontend.sh
+```
+
+Para parar:
+
+```bash
+bash scripts/linux/parar-aplicacao.sh
+```
+
+### Execução manual do backend
+
+Iniciar os bancos de desenvolvimento:
+
+```bash
+cd backend
+docker compose up -d mysql-dev mysql-prod
+```
+
+Executar a API em Java:
+
+```bash
+cd backend/api
+./mvnw spring-boot:run
+```
+
+No Windows:
+
+```bat
+cd backend\api
+mvnw.cmd spring-boot:run
+```
+
+A API fica disponível em `http://localhost:8080`. A documentação Swagger fica em `http://localhost:8080/swagger-ui.html`.
+
+### Execução manual do frontend
+
+```bash
+cd frontend
+npm ci
+npm start
+```
+
+O frontend fica disponível em `http://localhost:3000`.
+
+## 3. Variáveis de ambiente
+
+Backend:
+
+| Variável | Padrão | Finalidade |
+|---|---|---|
+| `SPRING_PROFILES_ACTIVE` | `dev` | Perfil Spring |
+| `DB_URL` | Banco local na porta 3306 | URL JDBC |
+| `DB_USERNAME` | `estoque_dev` | Usuário do banco |
+| `DB_PASSWORD` | `estoque_dev` | Senha do banco |
+| `JWT_SECRET` | Chave somente de desenvolvimento | Assinatura dos tokens |
+| `JWT_EXPIRATION_MINUTES` | `30` | Validade do JWT |
+| `CORS_ALLOWED_ORIGIN` | `http://localhost:8082` | Origem permitida |
+| `AUTH_ADMIN_USERNAME` | `admin` | Usuário administrador inicial |
+| `AUTH_ADMIN_PASSWORD` | `admin123` | Senha inicial do administrador |
+| `AUTH_USER_USERNAME` | `user` | Usuário comum inicial |
+| `AUTH_USER_PASSWORD` | `user123` | Senha inicial do usuário comum |
+
+Frontend:
+
+| Variável | Padrão | Finalidade |
+|---|---|---|
+| `REACT_APP_API_BASE_URL` | `http://localhost:8080/com/api` | Base da API REST |
+
+Para uso fora do ambiente local, todas as credenciais e o `JWT_SECRET` devem ser fornecidos externamente e substituídos pelos valores padrão.
+
+## 4. Aplicação em Docker
+
+Com Docker Desktop/Engine ativo:
+
+```bash
+cd backend
+docker compose up --build -d
+
+cd ../frontend
+docker compose up --build -d
+```
+
+URLs locais:
+
+- Frontend: `http://localhost:8082`
+- API: `http://localhost:8080`
+- Swagger: `http://localhost:8080/swagger-ui.html`
+
+Os scripts fornecidos já executam build, inicialização e verificação de disponibilidade.
+
+## 5. Perfis e credenciais
+
+- `ADMIN`: consulta e pode criar, editar e excluir registros.
+- `USER`: pode consultar registros, mas não pode alterar dados.
+
+As credenciais locais iniciais são:
+
+- `admin / admin123`
+- `user / user123`
+
+Em outros ambientes, essas credenciais devem ser substituídas por valores próprios.
+
+## 6. Testes
+
+### Backend
+
+Os testes unitários cobrem autenticação, JWT, revogação, categorias, produtos e importação CSV. Os testes de integração usam H2 em memória e MockMvc, validando login, autorização, logout e operações REST.
+
+```bash
+cd backend/api
+./mvnw test
+```
+
+No Windows:
+
+```bat
+cd backend\api
+mvnw.cmd test
+```
+
+O perfil `test` é ativado pelo teste de integração e utiliza `application-test.properties`.
+
+### Frontend
+
+Os testes cobrem slice de autenticação, cliente HTTP, autenticação e serviços de domínio.
+
+```bash
+cd frontend
+npm test -- --watchAll=false
+npm run build
+```
+
+## 7. Qualidade e segurança
+
+A aplicação utiliza validação de DTO, senhas BCrypt, JWT com expiração, autorização por perfil, revogação de token no logout, CORS restrito e mensagens genéricas para erros internos. Os testes registrados utilizam nomes em português, `@DisplayName` e logs de teste com prefixo `[TESTE]`.

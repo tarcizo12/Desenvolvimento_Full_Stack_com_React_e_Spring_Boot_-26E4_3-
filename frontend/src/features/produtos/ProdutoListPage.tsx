@@ -7,9 +7,12 @@ import Feedback from '../../components/Feedback'
 import { formatarMoeda } from '../../utils/format'
 import { excluirProduto, listarProdutos } from './produtoService'
 import type { Produto } from './types'
+import { useAppSelector } from '../../store/hooks'
 
 const ProdutoListPage = () => {
   const queryClient = useQueryClient()
+  const role = useAppSelector((state) => state.auth.role)
+  const isAdmin = role === 'ADMIN'
   const produtosQuery = useQuery({
     queryKey: ['produtos'],
     queryFn: ({ signal }) => listarProdutos(signal),
@@ -42,18 +45,19 @@ const ProdutoListPage = () => {
       header: 'Ações',
       render: (produto) => (
         <div className="actions">
-          <Link
+          {isAdmin && <Link
             to={`/produtos/${produto.id}/editar`}
             className="button button-secondary"
           >
             Editar
-          </Link>
-          <ConfirmButton
+          </Link>}
+          {isAdmin && <ConfirmButton
             label="Excluir"
             confirmation={`Excluir o produto "${produto.nome}"?`}
             disabled={excluirMutation.isPending}
             onConfirm={() => excluirMutation.mutate(produto.id)}
-          />
+          />}
+          {!isAdmin && <span className="field-hint">Somente leitura</span>}
         </div>
       ),
     },
@@ -67,9 +71,9 @@ const ProdutoListPage = () => {
           <h1>Produtos</h1>
           <p className="page-description">Gerencie os itens e níveis de estoque.</p>
         </div>
-        <Link to="/produtos/novo" className="button">
+        {isAdmin && <Link to="/produtos/novo" className="button">
           Novo produto
-        </Link>
+        </Link>}
       </div>
 
       {produtosQuery.isPending && <p className="loading-state">Carregando produtos…</p>}

@@ -6,6 +6,13 @@ import App from './App'
 import ErrorBoundary from './components/ErrorBoundary'
 import './index.css'
 import { store } from './store'
+import { setUnauthorizedHandler } from './utils/api'
+import { loggedOut } from './store/authSlice'
+
+setUnauthorizedHandler(() => {
+  store.dispatch(loggedOut())
+  window.location.assign('/login')
+})
 
 const queryClient = new QueryClient({
   defaultOptions: {

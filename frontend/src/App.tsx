@@ -23,14 +23,42 @@ const App = () => (
         <Route path="/" element={<Navigate to="/produtos" replace />} />
 
         <Route path="/produtos" element={<ProdutoListPage />} />
-        <Route path="/produtos/novo" element={<ProdutoFormPage />} />
-        <Route path="/produtos/:id/editar" element={<ProdutoFormPage />} />
+        <Route
+          path="/produtos/novo"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <ProdutoFormPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/produtos/:id/editar"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <ProdutoFormPage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route path="/categorias" element={<CategoriaListPage />} />
-        <Route path="/categorias/nova" element={<CategoriaFormPage />} />
+        <Route
+          path="/categorias/nova"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <CategoriaFormPage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route path="/fornecedores" element={<FornecedorListPage />} />
-        <Route path="/fornecedores/novo" element={<FornecedorFormPage />} />
+        <Route
+          path="/fornecedores/novo"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <FornecedorFormPage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route path="*" element={<p className="empty-state">Página não encontrada.</p>} />
       </Route>

@@ -5,8 +5,11 @@ import type { DataTableColumn } from '../../components/DataTable'
 import Feedback from '../../components/Feedback'
 import { listarCategorias } from './categoriaService'
 import type { Categoria } from './type'
+import { useAppSelector } from '../../store/hooks'
 
 const CategoriaListPage = () => {
+  const role = useAppSelector((state) => state.auth.role)
+  const isAdmin = role === 'ADMIN'
   const categoriasQuery = useQuery({
     queryKey: ['categorias'],
     queryFn: ({ signal }) => listarCategorias(signal),
@@ -28,9 +31,9 @@ const CategoriaListPage = () => {
           <h1>Categorias</h1>
           <p className="page-description">Classifique os produtos do estoque.</p>
         </div>
-        <Link to="/categorias/nova" className="button">
+        {isAdmin && <Link to="/categorias/nova" className="button">
           Nova categoria
-        </Link>
+        </Link>}
       </div>
 
       {categoriasQuery.isPending && (

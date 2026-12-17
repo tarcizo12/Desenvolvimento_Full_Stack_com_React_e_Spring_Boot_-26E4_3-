@@ -3,6 +3,24 @@ const API_BASE_URL = (
 ).replace(/\/$/, '')
 
 const REQUEST_TIMEOUT_MS = 15_000
+const TOKEN_STORAGE_KEY = 'estoque-auth-session'
+
+let unauthorizedHandler: (() => void) | undefined
+
+export const setUnauthorizedHandler = (handler: (() => void) | undefined) => {
+  unauthorizedHandler = handler
+}
+
+const getAccessToken = (): string | undefined => {
+  try {
+    const raw = sessionStorage.getItem(TOKEN_STORAGE_KEY)
+    if (!raw) return undefined
+    const session = JSON.parse(raw) as { accessToken?: string }
+    return session.accessToken
+  } catch {
+    return undefined
+  }
+}
 
 interface ApiErrorBody {
   mensagem?: string
@@ -48,11 +66,18 @@ const request = async <T>(
       fetch(`${API_BASE_URL}${path}`, {
         ...init,
         signal: controller.signal,
+        headers: {
+          ...init.headers,
+          ...(getAccessToken()
+            ? { Authorization: `Bearer ${getAccessToken()}` }
+            : {}),
+        },
       }),
       timeout,
     ])
 
     if (!response.ok) {
+      if (response.status === 401) unauthorizedHandler?.()
       let mensagem = `Erro na requisição (${response.status}).`
       try {
         const body = (await response.json()) as ApiErrorBody

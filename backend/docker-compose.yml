@@ -49,6 +49,13 @@ services:
       DB_USERNAME: estoque_dev
       DB_PASSWORD: estoque_dev
       JPA_DDL_AUTO: none
+      JWT_SECRET: ${JWT_SECRET:-desenvolvimento-chave-jwt-com-pelo-menos-32-caracteres}
+      JWT_EXPIRATION_MINUTES: ${JWT_EXPIRATION_MINUTES:-30}
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-http://localhost:8082}
+      AUTH_ADMIN_USERNAME: ${AUTH_ADMIN_USERNAME:-admin}
+      AUTH_ADMIN_PASSWORD: ${AUTH_ADMIN_PASSWORD:-admin123}
+      AUTH_USER_USERNAME: ${AUTH_USER_USERNAME:-user}
+      AUTH_USER_PASSWORD: ${AUTH_USER_PASSWORD:-user123}
     ports:
       - "8080:8080"
 

@@ -24,6 +24,16 @@ FLUSH PRIVILEGES;
 -- ============================================================
 USE estoque_principal;
 
+CREATE TABLE IF NOT EXISTS usuario (
+    id            BIGINT       NOT NULL AUTO_INCREMENT,
+    username      VARCHAR(150) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role          VARCHAR(30)  NOT NULL,
+    ativo         BOOLEAN      NOT NULL DEFAULT TRUE,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_usuario_username (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS categoria (
     id         BIGINT       NOT NULL AUTO_INCREMENT,
     nome       VARCHAR(100) NOT NULL,

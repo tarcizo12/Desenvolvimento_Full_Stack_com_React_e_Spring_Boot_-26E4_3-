@@ -32,7 +32,7 @@ Variáveis `REACT_APP_*` são incluídas no bundle no momento do build; reinicie
 | Comando | Uso |
 |---|---|
 | `npm start` | Servidor de desenvolvimento Create React App |
-| `npm run build` | Verificação TypeScript e build de produção em `build/` |
+| `npm run build` | Verificação TypeScript e build otimizado em `build/` |
 | `npm test` | Testes unitários com Jest |
 | `npm run lint` | Executar ESLint |
 

@@ -1,24 +1,54 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 
-const STORAGE_KEY = 'estoque-demo-user'
+export const STORAGE_KEY = 'estoque-auth-session'
 
-interface AuthState {
-  displayName: string
+export interface AuthSession {
+  accessToken: string
+  expiresIn: number
+  username: string
+  role: string
 }
 
+interface AuthState {
+  accessToken: string
+  expiresIn: number
+  displayName: string
+  role: string
+}
+
+const stored = (() => {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    return raw ? (JSON.parse(raw) as AuthSession) : null
+  } catch {
+    return null
+  }
+})()
+
 const initialState: AuthState = {
-  displayName: sessionStorage.getItem(STORAGE_KEY) ?? '',
+  accessToken: stored?.accessToken ?? '',
+  expiresIn: stored?.expiresIn ?? 0,
+  displayName: stored?.username ?? '',
+  role: stored?.role ?? '',
 }
 
 const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    loggedIn: (state, action: PayloadAction<string>) => {
-      state.displayName = action.payload.trim()
+    loggedIn: (state, action: PayloadAction<AuthSession>) => {
+      state.accessToken = action.payload.accessToken
+      state.expiresIn = action.payload.expiresIn
+      state.displayName = action.payload.username.trim()
+      state.role = action.payload.role
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(action.payload))
     },
     loggedOut: (state) => {
+      state.accessToken = ''
+      state.expiresIn = 0
       state.displayName = ''
+      state.role = ''
+      sessionStorage.removeItem(STORAGE_KEY)
     },
   },
 })

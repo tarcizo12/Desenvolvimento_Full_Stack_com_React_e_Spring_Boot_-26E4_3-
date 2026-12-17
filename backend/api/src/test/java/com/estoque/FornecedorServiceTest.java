@@ -4,6 +4,10 @@ import com.fornecedor.domain.entity.FornecedorEntity;
 import com.fornecedor.repository.FornecedorRepository;
 import com.fornecedor.service.FornecedorService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.BeforeEach;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.mock.web.MockMultipartFile;
 
 import java.nio.charset.StandardCharsets;
@@ -14,9 +18,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
+@DisplayName("FornecedorService - unitario")
 class FornecedorServiceTest {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(FornecedorServiceTest.class);
+
+    @BeforeEach
+    void registrarInicio() {
+        LOGGER.info("[TESTE] Preparando cenário de teste de importação CSV");
+    }
+
     @Test
+    @DisplayName("Deve importar CSV e ignorar fornecedores duplicados")
     void importaCsvSincronamentePreservandoVirgulasNoEnderecoEIgnorandoDuplicados() {
         FornecedorRepository repository = mock(FornecedorRepository.class);
         when(repository.existsByCnpj(anyString())).thenReturn(false);

@@ -1,14 +1,19 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { loggedOut } from '../store/authSlice'
 import { useAppDispatch, useAppSelector } from '../store/hooks'
+import { apiPost } from '../utils/api'
 
 const Layout = () => {
   const dispatch = useAppDispatch()
   const displayName = useAppSelector((state) => state.auth.displayName)
+  const role = useAppSelector((state) => state.auth.role)
 
-  const handleLogout = () => {
-    sessionStorage.removeItem('estoque-demo-user')
-    dispatch(loggedOut())
+  const handleLogout = async () => {
+    try {
+      await apiPost<void>('/auth/logout', {})
+    } finally {
+      dispatch(loggedOut())
+    }
   }
 
   return (
@@ -27,7 +32,7 @@ const Layout = () => {
           </nav>
 
           <div className="account-menu">
-            <span className="account-name">{displayName}</span>
+            <span className="account-name">{displayName} · {role}</span>
             <button type="button" className="button button-quiet" onClick={handleLogout}>
               Sair
             </button>
@@ -40,7 +45,7 @@ const Layout = () => {
       </main>
       <footer className="app-footer">
         <span>Gerenciador de estoque</span>
-        <span>Acesso demonstrativo</span>
+        <span>Sistema protegido por autenticação JWT</span>
       </footer>
     </>
   )

@@ -7,8 +7,11 @@ import type { DataTableColumn } from '../../components/DataTable'
 import Feedback from '../../components/Feedback'
 import { importarFornecedoresCsv, listarFornecedores } from './fornecedorService'
 import type { Fornecedor } from './type'
+import { useAppSelector } from '../../store/hooks'
 
 const FornecedorListPage = () => {
+  const role = useAppSelector((state) => state.auth.role)
+  const isAdmin = role === 'ADMIN'
   const queryClient = useQueryClient()
   const [arquivo, setArquivo] = useState<File | null>(null)
   const [mensagemImportacao, setMensagemImportacao] = useState('')
@@ -66,7 +69,7 @@ const FornecedorListPage = () => {
           </p>
         </div>
         <div className="actions">
-          <label className="button button-secondary file-picker">
+          {isAdmin && <label className="button button-secondary file-picker">
             Importar CSV
             <input
               ref={inputArquivoRef}
@@ -75,10 +78,10 @@ const FornecedorListPage = () => {
               onChange={handleSelecionarArquivo}
               aria-label="Selecionar arquivo CSV de fornecedores"
             />
-          </label>
-          <Link to="/fornecedores/novo" className="button">
+          </label>}
+          {isAdmin && <Link to="/fornecedores/novo" className="button">
             Novo fornecedor
-          </Link>
+          </Link>}
         </div>
       </div>
 

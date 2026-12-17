@@ -9,11 +9,23 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErroResponse> handleBadCredentials(
+            BadCredentialsException ex,
+            HttpServletRequest request) {
+        return erro(ex, HttpStatus.UNAUTHORIZED, request);
+    }
 
     @ExceptionHandler(RegistroNaoLocalizadoException.class)
     public ResponseEntity<ErroResponse> handleNotFound(
@@ -72,8 +84,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErroResponse> handleGeneric(
             Exception ex,
             HttpServletRequest request) {
-        String mensagem = "Erro interno no servidor: " + ex.getMessage();
-        return erro(mensagem, HttpStatus.INTERNAL_SERVER_ERROR, request);
+        LOGGER.error("Erro não tratado em {}", request.getRequestURI(), ex);
+        return erro(
+                "Erro interno no servidor.",
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                request
+        );
     }
 
     private ResponseEntity<ErroResponse> erro(
