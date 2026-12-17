@@ -1,4 +1,11 @@
-import { ApiError, apiDelete, apiGet, apiPost, apiPut } from '../../utils/api'
+import {
+  ApiError,
+  apiDelete,
+  apiDownload,
+  apiGet,
+  apiPost,
+  apiPut,
+} from '../../utils/api'
 import type {
   Produto,
   ProdutoApiInput,
@@ -103,3 +110,7 @@ export const excluirProduto = (
   id: number,
   signal?: AbortSignal,
 ): Promise<void> => apiDelete(`${endpoint}/${id}`, signal)
+
+export const exportarProdutosCsv = (
+  signal?: AbortSignal,
+): Promise<void> => apiDownload(`${endpoint}/exportacao`, 'produtos.csv', signal)

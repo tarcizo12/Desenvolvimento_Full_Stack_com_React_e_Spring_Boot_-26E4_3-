@@ -1,4 +1,9 @@
-import { listarProdutos, incluirProduto, excluirProduto } from './produtoService'
+import {
+  listarProdutos,
+  incluirProduto,
+  excluirProduto,
+  exportarProdutosCsv,
+} from './produtoService'
 import type { ProdutoInput } from './types'
 
 describe('Servico de produtos', () => {
@@ -78,6 +83,31 @@ describe('Servico de produtos', () => {
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining('/produtos/7'),
       expect.objectContaining({ method: 'DELETE' }),
+    )
+  })
+
+  it('solicita exportacao CSV protegida', async () => {
+    const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'content-type': 'text/csv' }),
+      blob: async () => new Blob(['id,nome'], { type: 'text/csv' }),
+    } as Response)
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: jest.fn(() => 'blob:produtos'),
+    })
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      value: jest.fn(),
+    })
+    jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+
+    await exportarProdutosCsv()
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('/produtos/exportacao'),
+      expect.objectContaining({ method: 'GET' }),
     )
   })
 })

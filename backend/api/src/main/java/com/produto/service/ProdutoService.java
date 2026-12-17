@@ -214,6 +214,42 @@ public class ProdutoService {
                 .toList();
     }
 
+    public String exportarCsv() {
+        StringBuilder csv = new StringBuilder(
+                "id,nome,descricao,tipo,preco,quantidade_estoque,categoria,fornecedor,data_validade,lote,garantia_meses\n");
+
+        for (ProdutoEntity produto : produtoRepository.findAllByOrderByNomeAsc()) {
+            csv.append(csvField(produto.getId()))
+                    .append(',').append(csvField(produto.getNome()))
+                    .append(',').append(csvField(produto.getDescricao()))
+                    .append(',').append(csvField(produto instanceof ProdutoPerecivel ? "PERECIVEL" : "NAO_PERECIVEL"))
+                    .append(',').append(csvField(produto.getPreco()))
+                    .append(',').append(csvField(produto.getQuantidadeEstoque()))
+                    .append(',').append(csvField(produto.getCategoria() != null ? produto.getCategoria().getNome() : null))
+                    .append(',').append(csvField(produto.getFornecedor() != null ? produto.getFornecedor().getNome() : null));
+
+            if (produto instanceof ProdutoPerecivel perecivel) {
+                csv.append(',').append(csvField(perecivel.getDataValidade()))
+                        .append(',').append(csvField(perecivel.getLote()))
+                        .append(',').append(csvField(null));
+            } else if (produto instanceof ProdutoNaoPerecivel naoPerecivel) {
+                csv.append(',').append(csvField(null))
+                        .append(',').append(csvField(null))
+                        .append(',').append(csvField(naoPerecivel.getGarantiaMeses()));
+            } else {
+                csv.append(",,");
+            }
+            csv.append('\n');
+        }
+        return csv.toString();
+    }
+
+    private String csvField(Object valor) {
+        if (valor == null) return "\"\"";
+        String texto = valor.toString().replace("\"", "\"\"");
+        return "\"" + texto + "\"";
+    }
+
     public List<ProdutoResponse> listarProdutosComEstoqueBaixo(Integer limite) {
         return produtoRepository.findByQuantidadeEstoqueLessThan(limite).stream()
                 .map(ProdutoResponse::fromEntity)

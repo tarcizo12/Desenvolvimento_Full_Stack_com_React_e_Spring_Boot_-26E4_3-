@@ -58,6 +58,11 @@ services:
       AUTH_USER_PASSWORD: ${AUTH_USER_PASSWORD:-user123}
     ports:
       - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
 
 volumes:
   mysql-dev-data:

@@ -5,7 +5,11 @@ import type { DataTableColumn } from '../../components/DataTable'
 import ConfirmButton from '../../components/ConfirmButton'
 import Feedback from '../../components/Feedback'
 import { formatarMoeda } from '../../utils/format'
-import { excluirProduto, listarProdutos } from './produtoService'
+import {
+  excluirProduto,
+  exportarProdutosCsv,
+  listarProdutos,
+} from './produtoService'
 import type { Produto } from './types'
 import { useAppSelector } from '../../store/hooks'
 
@@ -20,6 +24,9 @@ const ProdutoListPage = () => {
   const excluirMutation = useMutation({
     mutationFn: (id: number) => excluirProduto(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['produtos'] }),
+  })
+  const exportarMutation = useMutation({
+    mutationFn: () => exportarProdutosCsv(),
   })
 
   const colunas: DataTableColumn<Produto>[] = [
@@ -71,9 +78,21 @@ const ProdutoListPage = () => {
           <h1>Produtos</h1>
           <p className="page-description">Gerencie os itens e níveis de estoque.</p>
         </div>
-        {isAdmin && <Link to="/produtos/novo" className="button">
-          Novo produto
-        </Link>}
+        {isAdmin && (
+          <div className="actions">
+            <button
+              type="button"
+              className="button button-secondary"
+              disabled={exportarMutation.isPending}
+              onClick={() => exportarMutation.mutate()}
+            >
+              {exportarMutation.isPending ? 'Exportando…' : 'Exportar CSV'}
+            </button>
+            <Link to="/produtos/novo" className="button">
+              Novo produto
+            </Link>
+          </div>
+        )}
       </div>
 
       {produtosQuery.isPending && <p className="loading-state">Carregando produtos…</p>}
@@ -87,6 +106,12 @@ const ProdutoListPage = () => {
         <Feedback
           kind="error"
           message={`Não foi possível excluir o produto: ${excluirMutation.error.message}`}
+        />
+      )}
+      {exportarMutation.isError && (
+        <Feedback
+          kind="error"
+          message={`Não foi possível exportar os produtos: ${exportarMutation.error.message}`}
         />
       )}
       {!produtosQuery.isPending && !produtosQuery.isError && (

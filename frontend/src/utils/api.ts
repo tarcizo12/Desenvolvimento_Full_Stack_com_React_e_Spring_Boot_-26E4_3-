@@ -145,3 +145,38 @@ export const apiUpload = <T>(
   signal?: AbortSignal,
 ): Promise<T> =>
   request<T>(path, { method: 'PUT', body: formData }, signal)
+
+export const apiDownload = async (
+  path: string,
+  filename: string,
+  signal?: AbortSignal,
+): Promise<void> => {
+  const controller = new AbortController()
+  if (signal?.aborted) controller.abort(signal.reason)
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'GET',
+    signal: signal ?? controller.signal,
+    headers: getAccessToken()
+      ? { Authorization: `Bearer ${getAccessToken()}` }
+      : {},
+  })
+
+  if (!response.ok) {
+    if (response.status === 401) unauthorizedHandler?.()
+    throw new ApiError(
+      `Não foi possível exportar os dados (${response.status}).`,
+      response.status,
+    )
+  }
+
+  const blob = await response.blob()
+  const url = window.URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.URL.revokeObjectURL(url)
+}

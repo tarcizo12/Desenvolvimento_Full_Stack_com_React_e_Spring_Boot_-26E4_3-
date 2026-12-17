@@ -11,6 +11,19 @@ Este projeto é uma aplicação full stack para gerenciamento de produtos, categ
 
 O sistema permite autenticação real, autorização por perfis, CRUD de estoque, importação CSV e consulta de endereço por CEP. Os principais desafios foram integrar herança de produtos perecíveis e não perecíveis, preservar o CRUD em todas as camadas, proteger os recursos com JWT e manter comportamento equivalente no desenvolvimento local e nos containers.
 
+## Evidências visuais e mockups
+
+As imagens da interface e do modelo de dados estão organizadas em `docs/images/`:
+
+- [Tela inicial](docs/images/Tela_Inicial.png)
+- [Tela de produtos](docs/images/Tela%20Produtos.png)
+- [Formulário de inclusão](docs/images/Formulario_Inclusao_Produto.png)
+- [Tela de categorias](docs/images/Tela_Categorias.png)
+- [Tela de fornecedores](docs/images/Tela_Fornecedores.png)
+- [Diagrama de entidades](docs/images/diagrama-entidades.png)
+
+Essas telas funcionam como mockups implementados e evidenciam a identidade visual, responsividade, navegação entre módulos e formulários utilizados pelo projeto.
+
 ## 2. Executar localmente
 
 ### Pré-requisitos
@@ -156,7 +169,25 @@ As credenciais locais iniciais são:
 
 Em outros ambientes, essas credenciais devem ser substituídas por valores próprios.
 
-## 6. Testes
+## 6. Atendimento aos requisitos da disciplina
+
+| Requisitos | Evidência no projeto |
+|---|---|
+| Ambiente Spring/React integrado | Spring Boot, React, Docker Compose, scripts Windows/Linux e configuração CORS |
+| Validação robusta do serviço REST | Bean Validation, tratamento centralizado de erros e status HTTP específicos |
+| Frontend responsivo | React/TypeScript com CSS responsivo, navegação protegida e feedback visual |
+| Mockup e identidade visual | Telas implementadas em `docs/images/` e diagrama de entidades |
+| CRUD de criação e consulta | Endpoints REST e telas de listagem/cadastro |
+| CRUD de atualização e exclusão | Endpoints `PUT`/`DELETE`, confirmação no frontend e testes funcionais |
+| Exportação segura em CSV | Exportação autenticada exclusiva para `ADMIN`, com JWT e `no-store` |
+| Comunicação segura | HTTPS recomendado para ambiente externo, JWT, CORS restrito e BCrypt |
+| Validação da segurança | Testes de 401, 403, login inválido, logout e exportação sem token |
+| Refatoração e padrões | Serviços separados, componentes React, Redux, React Query e exceções centralizadas |
+| APIs REST seguras | Spring Security, autorização por perfil e validação de entrada |
+| Logout seguro | Invalidação do JTI no backend e remoção da sessão no frontend |
+| Disponibilidade CRUD | Health check do backend, Docker, H2 para testes e tratamento de falhas |
+
+## 7. Testes
 
 ### Backend
 
@@ -164,7 +195,7 @@ Os testes unitários cobrem autenticação, JWT, revogação, categorias, produt
 
 Os testes JUnit utilizam `@TestMethodOrder(MethodOrderer.OrderAnnotation.class)` e `@Order` dentro de cada classe. A suíte Maven executa as classes em ordem alfabética e os cenários funcionais são ordenados para criar primeiro as dependências, executar o CRUD e finalizar com limpeza e logout.
 
-Atualmente a execução validada contém **29 testes backend**, incluindo 18 cenários funcionais de integração com H2. No frontend, a execução validada contém **16 testes**, executados sequencialmente em uma única instância do Jest.
+Atualmente a execução validada contém **34 testes backend**, incluindo 22 cenários funcionais de integração com H2, exportação protegida e health check. No frontend, a execução validada contém **17 testes**, executados sequencialmente em uma única instância do Jest.
 
 Cobertura funcional atual da API:
 
@@ -204,6 +235,6 @@ npm test -- --watchAll=false
 npm run build
 ```
 
-## 7. Qualidade e segurança
+## 8. Qualidade e segurança
 
 A aplicação utiliza validação de DTO, senhas BCrypt, JWT com expiração, autorização por perfil, revogação de token no logout, CORS restrito e mensagens genéricas para erros internos. Os testes registrados utilizam nomes em português, `@DisplayName` e logs de teste com prefixo `[TESTE]`.

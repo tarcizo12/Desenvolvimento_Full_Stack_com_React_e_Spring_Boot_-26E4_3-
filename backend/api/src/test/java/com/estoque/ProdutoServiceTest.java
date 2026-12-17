@@ -20,6 +20,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Optional;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -92,5 +93,32 @@ class ProdutoServiceTest {
 
         assertEquals("Notebook", response.getNome());
         verify(repository).save(any(ProdutoNaoPerecivel.class));
+    }
+
+    @Test
+    @Order(4)
+    @DisplayName("Deve exportar produtos em CSV com cabecalho seguro")
+    void deveExportarProdutosEmCsv() {
+        CategoriaEntity categoria = new CategoriaEntity("Eletronicos", null);
+        FornecedorEntity fornecedor = new FornecedorEntity("Fornecedor", "11.111.111/0001-11");
+        ProdutoNaoPerecivel produto = new ProdutoNaoPerecivel(
+                "Notebook",
+                "Computador, portátil",
+                2500.0,
+                5,
+                categoria,
+                fornecedor,
+                12
+        );
+        produto.setId(1L);
+        when(repository.findAllByOrderByNomeAsc()).thenReturn(List.of(produto));
+
+        String csv = service.exportarCsv();
+
+        assertTrue(csv.startsWith(
+                "id,nome,descricao,tipo,preco,quantidade_estoque,categoria,fornecedor"));
+        assertTrue(csv.contains("\"Notebook\""));
+        assertTrue(csv.contains("\"Computador, portátil\""));
+        assertTrue(csv.contains("\"12\""));
     }
 }

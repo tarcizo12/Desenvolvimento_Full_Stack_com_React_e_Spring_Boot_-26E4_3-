@@ -355,6 +355,43 @@ class ApiIntegrationTest {
 
     @Test
     @Order(18)
+    @DisplayName("USER nao pode exportar dados protegidos")
+    void userNaoPodeExportarDados() throws Exception {
+        String userToken = obterToken("user", "user123");
+
+        mockMvc.perform(get("/com/api/produtos/exportacao")
+                        .header("Authorization", "Bearer " + userToken))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Order(19)
+    @DisplayName("ADMIN deve exportar produtos em CSV autenticado")
+    void adminDeveExportarCsvProtegido() throws Exception {
+        String adminToken = obterToken("admin", "admin123");
+
+        mockMvc.perform(get("/com/api/produtos/exportacao")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(header().string(
+                        "Content-Disposition",
+                        "attachment; filename=\"produtos.csv\""))
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(content().contentTypeCompatibleWith("text/csv"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "id,nome,descricao,tipo,preco")));
+    }
+
+    @Test
+    @Order(20)
+    @DisplayName("Exportacao sem JWT deve ser rejeitada")
+    void exportacaoSemJwtDeveSerRejeitada() throws Exception {
+        mockMvc.perform(get("/com/api/produtos/exportacao"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @Order(21)
     @DisplayName("Logout deve revogar o JWT")
     void logoutDeveRevogarJwt() throws Exception {
         String adminToken = obterToken("admin", "admin123");
@@ -366,6 +403,15 @@ class ApiIntegrationTest {
         mockMvc.perform(get("/com/api/produtos")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @Order(22)
+    @DisplayName("Health check deve estar disponivel sem autenticacao")
+    void healthCheckDeveEstarDisponivel() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
     }
 
     private String obterToken(String username, String password) throws Exception {
