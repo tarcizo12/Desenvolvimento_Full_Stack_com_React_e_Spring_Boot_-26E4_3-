@@ -169,6 +169,85 @@ As credenciais locais iniciais são:
 
 Em outros ambientes, essas credenciais devem ser substituídas por valores próprios.
 
+## Autenticação JWT e testes manuais
+
+O aplicativo utiliza autenticação JWT com dois perfis:
+
+- `ADMIN`: possui acesso completo ao catálogo, categorias, fornecedores e exportação CSV.
+- `USER`: possui acesso somente de consulta.
+
+O fluxo utilizado pela aplicação é:
+
+1. O frontend envia `username` e `password` para `POST /auth/login`.
+2. O backend valida a senha com BCrypt.
+3. O backend gera um JWT com validade padrão de 30 minutos.
+4. O frontend guarda o token e o perfil em `sessionStorage`, na chave `estoque-auth-session`.
+5. O frontend envia o token em todas as requisições protegidas no cabeçalho `Authorization: Bearer <token>`.
+6. O backend valida a assinatura, o tempo de validade e o perfil antes de autorizar a operação.
+7. O logout revoga o identificador do token no backend e remove os dados da sessão no frontend.
+
+### Login pelo navegador
+
+Inicie a aplicação:
+
+```bat
+scripts\iniciar-tudo.bat
+```
+
+Depois acesse `http://localhost:8082/login`.
+
+Use o administrador para testar todas as funcionalidades:
+
+```text
+Usuário: admin
+Senha: admin123
+```
+
+Use o usuário comum para testar apenas consulta:
+
+```text
+Usuário: user
+Senha: user123
+```
+
+### Testes manuais recomendados
+
+Com o usuário `admin`:
+
+1. Faça login.
+2. Consulte produtos, categorias e fornecedores.
+3. Cadastre ou edite um produto.
+4. Exclua um registro.
+5. Clique em **Exportar CSV** na tela de produtos.
+6. Confirme que o navegador inicia o download de `produtos.csv`.
+7. Clique em **Sair** e confirme o redirecionamento para o login.
+
+Com o usuário `user`:
+
+1. Faça login.
+2. Confirme que a consulta de produtos, categorias e fornecedores funciona.
+3. Confirme que os botões de cadastro, edição, exclusão e exportação não são exibidos.
+4. Tente acessar diretamente uma URL de cadastro, como `/produtos/novo`; o sistema deve redirecionar para `/produtos`.
+
+### Testes manuais pelo Swagger
+
+1. Acesse `http://localhost:8080/swagger-ui.html`.
+2. Execute `POST /auth/login` com um dos usuários disponíveis.
+3. Copie o campo `accessToken` da resposta.
+4. Clique em **Authorize** no Swagger.
+5. Informe:
+
+```text
+Bearer <access-token>
+```
+
+6. Teste os endpoints protegidos:
+   - Sem token, endpoints protegidos devem responder `401`.
+   - Com `user`, operações `POST`, `PUT` e `DELETE` devem responder `403`.
+   - Com `admin`, operações autorizadas devem responder conforme o resultado esperado.
+   - `POST /auth/logout` revoga o token utilizado.
+   - Após o logout, reutilizar o mesmo token em um endpoint protegido deve responder `401`.
+
 ## 6. Atendimento aos requisitos da disciplina
 
 | Requisitos | Evidência no projeto |
