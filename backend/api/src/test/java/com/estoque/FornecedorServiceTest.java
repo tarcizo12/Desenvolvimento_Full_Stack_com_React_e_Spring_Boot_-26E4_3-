@@ -6,6 +6,9 @@ import com.fornecedor.service.FornecedorService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.TestMethodOrder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.mock.web.MockMultipartFile;
@@ -19,6 +22,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @DisplayName("FornecedorService - unitario")
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class FornecedorServiceTest {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(FornecedorServiceTest.class);
@@ -29,6 +33,7 @@ class FornecedorServiceTest {
     }
 
     @Test
+    @Order(1)
     @DisplayName("Deve importar CSV e ignorar fornecedores duplicados")
     void importaCsvSincronamentePreservandoVirgulasNoEnderecoEIgnorandoDuplicados() {
         FornecedorRepository repository = mock(FornecedorRepository.class);

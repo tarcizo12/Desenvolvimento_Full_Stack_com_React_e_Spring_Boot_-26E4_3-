@@ -162,6 +162,24 @@ Em outros ambientes, essas credenciais devem ser substituídas por valores próp
 
 Os testes unitários cobrem autenticação, JWT, revogação, categorias, produtos e importação CSV. Os testes de integração usam H2 em memória e MockMvc, validando login, autorização, logout e operações REST.
 
+Os testes JUnit utilizam `@TestMethodOrder(MethodOrderer.OrderAnnotation.class)` e `@Order` dentro de cada classe. A suíte Maven executa as classes em ordem alfabética e os cenários funcionais são ordenados para criar primeiro as dependências, executar o CRUD e finalizar com limpeza e logout.
+
+Atualmente a execução validada contém **29 testes backend**, incluindo 18 cenários funcionais de integração com H2. No frontend, a execução validada contém **16 testes**, executados sequencialmente em uma única instância do Jest.
+
+Cobertura funcional atual da API:
+
+- Login válido e inválido.
+- Usuário autenticado no endpoint `/auth/me`.
+- Acesso sem JWT.
+- Permissões de `USER` e `ADMIN`.
+- Validação de categoria, fornecedor e produto.
+- Cadastro e consulta de categorias.
+- Cadastro, duplicidade e importação CSV de fornecedores.
+- Criação, consulta, atualização e exclusão de produtos.
+- Revogação do token pelo logout.
+
+Há margem para ampliar os testes de integração com cenários de reposição de estoque, movimentações externas, expiração real do JWT, concorrência de importação CSV e atualização/exclusão completos de categorias e fornecedores. Esses testes podem ser adicionados sem alterar o padrão sequencial já configurado.
+
 ```bash
 cd backend/api
 ./mvnw test

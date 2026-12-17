@@ -6,6 +6,9 @@ import com.categoria.service.CategoriaService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.Order;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -15,11 +18,13 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @DisplayName("CategoriaService - unidade")
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class CategoriaServiceTest {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CategoriaServiceTest.class);
 
     @Test
+    @Order(1)
     @DisplayName("Deve localizar categoria pelo ID")
     void deveLocalizarCategoria() {
         LOGGER.info("[TESTE] Validando consulta de categoria");
@@ -33,6 +38,7 @@ class CategoriaServiceTest {
     }
 
     @Test
+    @Order(2)
     @DisplayName("Deve informar quando categoria nao existe")
     void deveInformarCategoriaInexistente() {
         LOGGER.info("[TESTE] Validando excecao de categoria inexistente");

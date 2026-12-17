@@ -13,6 +13,9 @@ import com.produto.service.ProdutoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.Order;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @DisplayName("ProdutoService - unidade")
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ProdutoServiceTest {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ProdutoServiceTest.class);
@@ -40,6 +44,7 @@ class ProdutoServiceTest {
     }
 
     @Test
+    @Order(1)
     @DisplayName("Deve rejeitar produto nao perecivel sem garantia")
     void deveRejeitarSemGarantia() {
         ProdutoRequest request = new ProdutoRequest();
@@ -50,6 +55,7 @@ class ProdutoServiceTest {
     }
 
     @Test
+    @Order(2)
     @DisplayName("Deve informar produto inexistente")
     void deveInformarProdutoInexistente() {
         when(repository.findById(10L)).thenReturn(Optional.empty());
@@ -59,6 +65,7 @@ class ProdutoServiceTest {
     }
 
     @Test
+    @Order(3)
     @DisplayName("Deve incluir produto nao perecivel")
     void deveIncluirProdutoNaoPerecivel() {
         CategoriaEntity categoria = new CategoriaEntity("Eletronicos", null);

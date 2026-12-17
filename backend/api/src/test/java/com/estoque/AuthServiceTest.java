@@ -9,6 +9,9 @@ import com.auth.service.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.Order;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -20,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @DisplayName("AuthService - unidade")
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class AuthServiceTest {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AuthServiceTest.class);
@@ -40,6 +44,7 @@ class AuthServiceTest {
     }
 
     @Test
+    @Order(1)
     @DisplayName("Credenciais validas devem gerar LoginResponse")
     void loginValidoGeraResposta() {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
@@ -60,6 +65,7 @@ class AuthServiceTest {
     }
 
     @Test
+    @Order(2)
     @DisplayName("Senha incorreta deve ser rejeitada")
     void senhaIncorretaDeveSerRejeitada() {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
