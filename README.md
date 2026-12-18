@@ -99,6 +99,8 @@ cd backend\api
 mvnw.cmd spring-boot:run
 ```
 
+O perfil `dev` é ativado por padrão e espera o MySQL disponível em `localhost:3306`. Nos dois sistemas, a aplicação pode ser iniciada diretamente pelo Maven Wrapper, sem scripts auxiliares.
+
 A API fica disponível em `http://localhost:8080`. A documentação Swagger fica em `http://localhost:8080/swagger-ui.html`.
 
 ### Execução manual do frontend
