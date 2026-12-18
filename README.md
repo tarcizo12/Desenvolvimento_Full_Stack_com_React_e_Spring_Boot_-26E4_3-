@@ -322,6 +322,32 @@ npm test -- --watchAll=false
 npm run build
 ```
 
+### Automação E2E
+
+O projeto `e2e/` usa Playwright para subir a aplicação completa com Docker Compose, validar os fluxos principais no navegador e salvar evidências em `e2e/evidence/`. Antes de cada execução, apaga as capturas antigas, remove containers/volume do projeto isolado `inventory-e2e` e as imagens próprias da API/frontend; depois reconstrói ambas sem cache. Ao final, remove esses recursos temporários novamente. Imagens-base compartilhadas e dados do ambiente de desenvolvimento são preservados.
+
+Requisitos adicionais: Node.js 20 ou superior, npm, Docker Desktop ou Docker Engine ativo e conexão à internet na primeira instalação do navegador Chromium. Os scripts abaixo verificam as dependências e o Docker, instalam o que estiver faltando e executam a automação completa.
+
+Windows, na raiz do repositório:
+
+```bat
+scripts\windows\validar-e2e.bat
+```
+
+Linux ou macOS, na raiz do repositório:
+
+```bash
+bash scripts/linux/validar-e2e.sh
+```
+
+O comando `npm run test:e2e` executa os testes E2E em sequência, captura evidências de login, categorias, fornecedores, produtos e acesso de consulta e encerra os containers/volume de teste. As capturas ficam em `e2e/evidence/`.
+
+Também é possível executar manualmente, entrando em `e2e/`: `npm ci`, `npx playwright install chromium` e `npm run test:e2e`.
+
+Se uma execução for interrompida à força e deixar recursos de teste ativos, finalize somente o ambiente E2E com `npm run e2e:stop` dentro da pasta `e2e`. Esse comando remove containers, volume e imagens próprias do projeto `inventory-e2e`; não o utilize para encerrar o ambiente normal de desenvolvimento.
+
+O escopo desta documentação é a execução e validação da aplicação em `localhost`.
+
 ## 8. Qualidade e segurança
 
 A aplicação utiliza validação de DTO, senhas BCrypt, JWT com expiração, autorização por perfil, revogação de token no logout, CORS restrito e mensagens genéricas para erros internos. Os testes registrados utilizam nomes em português, `@DisplayName` e logs de teste com prefixo `[TESTE]`.

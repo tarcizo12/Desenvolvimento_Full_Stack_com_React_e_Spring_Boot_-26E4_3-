@@ -1,0 +1,3 @@
+services:
+  frontend:
+    container_name: inventory-frontend-e2e
