@@ -68,4 +68,25 @@ describe('Cliente HTTP centralizado', () => {
     expect(handler).toHaveBeenCalled()
     setUnauthorizedHandler(undefined)
   })
+
+  it('nao redireciona quando o login retorna credenciais invalidas', async () => {
+    const handler = jest.fn()
+    setUnauthorizedHandler(handler)
+    jest.spyOn(global, 'fetch').mockResolvedValue({
+      ok: false,
+      status: 401,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({ mensagem: 'Usuário ou senha inválidos' }),
+    } as Response)
+
+    await expect(apiPost('/auth/login', {
+      username: 'admin',
+      password: 'incorreta',
+    })).rejects.toMatchObject({
+      status: 401,
+      message: 'Usuário ou senha inválidos',
+    })
+    expect(handler).not.toHaveBeenCalled()
+    setUnauthorizedHandler(undefined)
+  })
 })

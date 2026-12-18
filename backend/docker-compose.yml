@@ -48,7 +48,7 @@ services:
       DB_URL: jdbc:mysql://mysql-dev:3306/estoque_principal?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USERNAME: estoque_dev
       DB_PASSWORD: estoque_dev
-      JPA_DDL_AUTO: none
+      JPA_DDL_AUTO: update
       JWT_SECRET: ${JWT_SECRET:-desenvolvimento-chave-jwt-com-pelo-menos-32-caracteres}
       JWT_EXPIRATION_MINUTES: ${JWT_EXPIRATION_MINUTES:-30}
       CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-http://localhost:8082}
@@ -60,9 +60,9 @@ services:
       - "8080:8080"
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health >/dev/null || exit 1"]
-      interval: 15s
+      interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 5
 
 volumes:
   mysql-dev-data:

@@ -11,6 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -22,6 +23,7 @@ public class FornecedorController {
     private final FornecedorService fornecedorService;
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<FornecedorResponse> incluir(
             @Valid @RequestBody FornecedorCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -33,6 +35,7 @@ public class FornecedorController {
             value = "/importacao",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE
     )
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<String> importar(
             @RequestPart("arquivo") MultipartFile arquivo) {
         return ResponseEntity.ok(fornecedorService.importarCsv(arquivo));

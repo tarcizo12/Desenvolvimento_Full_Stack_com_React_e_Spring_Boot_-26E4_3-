@@ -2,6 +2,10 @@ const API_BASE_URL = (
   process.env.REACT_APP_API_BASE_URL ?? 'http://localhost:8080/com/api'
 ).replace(/\/$/, '')
 
+const API_ROOT_URL = API_BASE_URL.endsWith('/com/api')
+  ? API_BASE_URL.slice(0, -'/com/api'.length)
+  : API_BASE_URL
+
 const REQUEST_TIMEOUT_MS = 15_000
 const TOKEN_STORAGE_KEY = 'estoque-auth-session'
 
@@ -44,6 +48,9 @@ const request = async <T>(
   init: RequestInit = {},
   externalSignal?: AbortSignal,
 ): Promise<T> => {
+  const baseUrl = path === '/auth' || path.startsWith('/auth/')
+    ? API_ROOT_URL
+    : API_BASE_URL
   const controller = new AbortController()
   const abortRequest = () => controller.abort(externalSignal?.reason)
 
@@ -63,7 +70,7 @@ const request = async <T>(
 
   try {
     const response = await Promise.race([
-      fetch(`${API_BASE_URL}${path}`, {
+      fetch(`${baseUrl}${path}`, {
         ...init,
         signal: controller.signal,
         headers: {
@@ -77,7 +84,9 @@ const request = async <T>(
     ])
 
     if (!response.ok) {
-      if (response.status === 401) unauthorizedHandler?.()
+      if (response.status === 401 && !(path === '/auth' || path.startsWith('/auth/'))) {
+        unauthorizedHandler?.()
+      }
       let mensagem = `Erro na requisição (${response.status}).`
       try {
         const body = (await response.json()) as ApiErrorBody
@@ -154,7 +163,10 @@ export const apiDownload = async (
   const controller = new AbortController()
   if (signal?.aborted) controller.abort(signal.reason)
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const baseUrl = path === '/auth' || path.startsWith('/auth/')
+    ? API_ROOT_URL
+    : API_BASE_URL
+  const response = await fetch(`${baseUrl}${path}`, {
     method: 'GET',
     signal: signal ?? controller.signal,
     headers: getAccessToken()

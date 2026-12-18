@@ -4,7 +4,7 @@ describe('Servico de autenticacao', () => {
   afterEach(() => jest.restoreAllMocks())
 
   it('autentica usuario e retorna os dados da sessao', async () => {
-    jest.spyOn(global, 'fetch').mockResolvedValue({
+    const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue({
       ok: true,
       status: 200,
       headers: new Headers({ 'content-type': 'application/json' }),
@@ -22,5 +22,9 @@ describe('Servico de autenticacao', () => {
       username: 'admin',
       role: 'ADMIN',
     })
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/auth\/login$/),
+      expect.any(Object),
+    )
   })
 })

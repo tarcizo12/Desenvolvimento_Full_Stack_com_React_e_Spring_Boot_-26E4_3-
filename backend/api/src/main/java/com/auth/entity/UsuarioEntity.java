@@ -10,13 +10,13 @@ public class UsuarioEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 150)
+    @Column(name = "username", nullable = false, unique = true, length = 150)
     private String username;
 
-    @Column(nullable = false, length = 255)
+    @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
-    @Column(nullable = false, length = 30)
+    @Column(name = "role", nullable = false, length = 30)
     private String role;
 
     @Column(nullable = false)

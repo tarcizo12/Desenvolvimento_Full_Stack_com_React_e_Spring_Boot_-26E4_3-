@@ -7,9 +7,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Configuration
 public class UsuarioInicialConfig {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(UsuarioInicialConfig.class);
 
     @Bean
     CommandLineRunner criarUsuariosIniciais(
@@ -26,6 +30,7 @@ public class UsuarioInicialConfig {
                         passwordEncoder.encode(adminPassword),
                         "ADMIN"
                 ));
+                LOGGER.info("[STARTUP] Usuário inicial '{}' criado.", adminUsername);
             }
             if (usuarioRepository.findByUsernameAndAtivoTrue(userUsername).isEmpty()) {
                 usuarioRepository.save(new UsuarioEntity(
@@ -33,6 +38,7 @@ public class UsuarioInicialConfig {
                         passwordEncoder.encode(userPassword),
                         "USER"
                 ));
+                LOGGER.info("[STARTUP] Usuário inicial '{}' criado.", userUsername);
             }
         };
     }

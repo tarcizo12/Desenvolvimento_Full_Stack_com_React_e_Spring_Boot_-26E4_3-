@@ -50,17 +50,20 @@ public class ProdutoController implements ProdutoControllerDocs {
     }
 
     @Override
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProdutoResponse> incluir(ProdutoRequest request) {
         ProdutoResponse novo = produtoService.incluir(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(novo);
     }
 
     @Override
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProdutoResponse> alterar(Long id, ProdutoRequest request) {
         return ResponseEntity.ok(produtoService.alterar(id, request));
     }
 
     @Override
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> excluir(Long id) {
         produtoService.excluir(id);
         return ResponseEntity.noContent().build();

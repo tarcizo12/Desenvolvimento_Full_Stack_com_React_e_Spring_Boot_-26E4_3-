@@ -39,9 +39,9 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/com/api/**").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/com/api/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/com/api/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/com/api/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/com/api/**").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/com/api/**").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/com/api/**").authenticated()
                         .requestMatchers("/auth/**").authenticated()
                         .anyRequest().denyAll())
                 .exceptionHandling(exceptions -> exceptions
