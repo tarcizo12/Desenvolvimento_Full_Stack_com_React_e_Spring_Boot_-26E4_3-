@@ -50,6 +50,8 @@ Por padrão, a aplicação usa o profile `dev` e a porta `8080`. Para compilar e
 
 A importação CSV é síncrona. O arquivo deve conter as colunas `nome,cnpj,telefone,email,endereco`; registros duplicados pelo CNPJ são ignorados. A API retorna uma mensagem com os totais inseridos e ignorados.
 
+Para validação manual, use [`fornecedores.csv`](../fornecedores.csv), localizado na raiz do repositório. O arquivo contém 50 registros sintéticos com CNPJs únicos; envie-o pelo formulário de importação da tela **Fornecedores** (autenticado como `ADMIN`) ou como multipart no endpoint `PUT /com/api/fornecedores/importacao`, usando o campo `arquivo`.
+
 ## Estrutura
 
 - `api/src/main/java/com/api`: controllers, configuração CORS, documentação e tratamento de erros.

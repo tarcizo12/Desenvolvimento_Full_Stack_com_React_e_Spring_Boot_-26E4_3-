@@ -11,6 +11,10 @@ Este projeto é uma aplicação full stack para gerenciamento de produtos, categ
 
 O sistema permite autenticação real, autorização por perfis, CRUD de estoque, importação CSV e consulta de endereço por CEP. Os principais desafios foram integrar herança de produtos perecíveis e não perecíveis, preservar o CRUD em todas as camadas, proteger os recursos com JWT e manter comportamento equivalente no desenvolvimento local e nos containers.
 
+### CSV de fornecedores para validação
+
+O arquivo [`fornecedores.csv`](fornecedores.csv), na raiz do repositório, é uma amostra para quem for validar a aplicação. Ele contém 50 fornecedores sintéticos com CNPJs únicos, no formato aceito pela importação. Após iniciar o frontend e entrar com o usuário `admin`, acesse **Fornecedores**, selecione esse arquivo em **Importar CSV** e confirme em **Enviar CSV**. Registros cujo CNPJ já exista são ignorados; a amostra não contém dados reais.
+
 ## Evidências visuais e mockups
 
 As imagens da interface e do modelo de dados estão organizadas em `docs/images/`:
@@ -218,11 +222,13 @@ Com o usuário `admin`:
 
 1. Faça login.
 2. Consulte produtos, categorias e fornecedores.
-3. Cadastre ou edite um produto.
-4. Exclua um registro.
-5. Clique em **Exportar CSV** na tela de produtos.
-6. Confirme que o navegador inicia o download de `produtos.csv`.
-7. Clique em **Sair** e confirme o redirecionamento para o login.
+3. Na tela **Fornecedores**, importe o arquivo [`fornecedores.csv`](fornecedores.csv) da raiz do projeto e confirme que 50 fornecedores são inseridos na primeira importação.
+4. Importe o mesmo arquivo novamente e confirme que os CNPJs duplicados são ignorados.
+5. Cadastre ou edite um produto.
+6. Exclua um registro.
+7. Clique em **Exportar CSV** na tela de produtos.
+8. Confirme que o navegador inicia o download de `produtos.csv`.
+9. Clique em **Sair** e confirme o redirecionamento para o login.
 
 Com o usuário `user`:
 
